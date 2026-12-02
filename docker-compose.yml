@@ -1,0 +1,85 @@
+services:
+  mariadb:
+    image: mariadb:10.6
+    container_name: dolibarr_db
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${DB_NAME}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - dolibarr_db_data:/var/lib/mysql
+    networks:
+      - dolibarr_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dolibarr_app_backend
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      DOLIBARR_API_URL: http://web/api/index.php
+      DOLIBARR_AUTH_URL: http://web/custom/dolibarr_app/auth.php
+      DOLIBARR_APP_ALLOWED_ORIGINS: ${DOLIBARR_APP_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    expose:
+      - "3001"
+    volumes:
+      - dolibarr_app_secret:/run/dolibarr_app_secret
+    depends_on:
+      - web
+    networks:
+      - dolibarr_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: dolibarr_app_frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - backend
+    networks:
+      - dolibarr_net
+
+  web:
+    image: dolibarr/dolibarr:latest
+    container_name: dolibarr_web
+    restart: always
+    ports:
+      - "8088:80"
+    environment:
+      - DOLI_DB_HOST=mariadb # <- service mariadb et non container_name
+      - DOLI_DB_USER=${DB_USER}
+      - DOLI_DB_PASSWORD=${DB_PASSWORD}
+      - DOLI_DB_NAME=${DB_NAME}
+
+      # Identifiant admin
+      - DOLI_ADMIN_LOGIN=${DOLI_ADMIN_LOGIN}
+      - DOLI_ADMIN_PASSWORD=${DOLI_ADMIN_PASSWORD}
+      - DOLI_URL_ROOT=http://192.168.1.65:8088
+    volumes:
+      - dolibarr_html:/var/www/html
+      - dolibarr_docs:/var/www/documents
+      - ./backend/dolibarr_app:/var/www/html/custom/dolibarr_app:ro
+      - dolibarr_app_secret:/run/dolibarr_app_secret:ro
+    depends_on:
+      - mariadb
+    networks:
+      - dolibarr_net
+
+volumes:
+  dolibarr_db_data:
+
+  # correspondra au fichier php et client
+  dolibarr_html:
+
+  # doc jointes et fichier produit
+  dolibarr_docs:
+  dolibarr_app_secret:
+networks:
+  dolibarr_net:

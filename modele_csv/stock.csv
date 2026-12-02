@@ -1,0 +1,2 @@
+Product* (ps.fk_product),Entrepôt* (ps.fk_entrepot),Stock* (ps.reel)
+id or ref of product,id or ref of warehouse,10
