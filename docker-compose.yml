@@ -32,8 +32,6 @@ services:
       - dolibarr_html:/var/www/html
       - dolibarr_docs:/var/www/documents
       - dolibarr_custom:/var/www/html/custom
-      - ./backend/dolibarr_app:/var/www/html/custom/dolibarr_app:ro
-      - dolibarr_app_secret:/run/dolibarr_app_secret:ro
     depends_on:
       - mariadb
     networks:
