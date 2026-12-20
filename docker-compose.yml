@@ -27,11 +27,8 @@ services:
       # Identifiant admin
       - DOLI_ADMIN_LOGIN=${DOLI_ADMIN_LOGIN}
       - DOLI_ADMIN_PASSWORD=${DOLI_ADMIN_PASSWORD}
-      - DOLI_URL_ROOT=http://192.168.1.65:8088
     volumes:
-      - dolibarr_html:/var/www/html
       - dolibarr_docs:/var/www/documents
-      - dolibarr_custom:/var/www/html/custom
     depends_on:
       - mariadb
     networks:
@@ -42,7 +39,6 @@ volumes:
 
   # correspondra au fichier php et client
   dolibarr_html:
-  dolibarr_custom:
 
   # doc jointes et fichier produit
   dolibarr_docs:
